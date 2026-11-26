@@ -23,11 +23,16 @@ export async function scale(root, role) {
     const closed = ['released','cancelled'].includes(job.state);
     const list = el('div',{class:'weigh-list'});
     const controls = el('div',{});
+    const recallBanner = data.recalls && data.recalls.length
+      ? status('已按筛分版标记召回 ' + data.recalls.map(item => item.screen_code).join('、') + '；原发料扣账保留，不做返还冲销。', 'error')
+      : null;
     details.replaceChildren(el('h2',{class:'mono'},job.code), pill(ticketStates[job.state],job.state),
-      el('p',{},job.zone_code + ' · 总重 ' + kilograms(job.total_g) + ' · CLR ' + job.clearance.toFixed(4)),list,controls);
+      job.recall_state === 'recalled' ? pill('已召回','recalled') : null,
+      el('p',{},job.zone_code + ' · 总重 ' + kilograms(job.total_g) + ' · CLR ' + job.clearance.toFixed(4)),
+      recallBanner,list,controls);
     for (const line of data.lines) {
       const row = el('div',{class:'scale-row','data-actual':String(line.actual_g !== null)},
-        el('h3',{},line.lot_code || '新料'),el('p',{class:'mono'},'应称 ' + kilograms(line.required_g) +
+        el('h3',{},line.lot_code || '新料', line.recalled ? pill('该筛分版已召回','recalled') : null),el('p',{class:'mono'},'应称 ' + kilograms(line.required_g) +
           (line.actual_g === null ? '' : ' · 已记录 ' + kilograms(line.actual_g))));
       if (!closed && mayWrite(role) && line.actual_g === null) {
         row.append(actionForm('read-' + line.code,[input('grams','秤读数（g）',{type:'number',min:'50',step:'50'})],

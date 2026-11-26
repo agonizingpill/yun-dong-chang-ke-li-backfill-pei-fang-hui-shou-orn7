@@ -30,6 +30,7 @@ tickets = Table(
     Column("target_clr", JSON, nullable=False),
     Column("blend_clr", JSON, nullable=False),
     Column("state", String(16), nullable=False),
+    Column("recall_state", String(20)),
     Column("opened_by", String(80), nullable=False),
     Column("finalized_by", String(80)),
     Column("compute_token", String(50), nullable=False, unique=True),

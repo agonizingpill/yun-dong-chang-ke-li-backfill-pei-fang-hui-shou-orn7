@@ -1,14 +1,14 @@
 from fastapi import APIRouter, Depends
 from core.auth import actor, allow
 from core.roles import REVIEW, WRITE
-from domain import blend_tables, catalog, field_routes, intake_tables, movements, planning, scale, screening
+from domain import catalog, drift, drift_routes, field_routes, movements, planning, scale, screening
 from domain.schema import Intake, Preview, Reserve, Screen, Weigh
 
 bay = APIRouter(prefix="/bay")
 sieve = APIRouter(prefix="/sieve")
 fit = APIRouter(prefix="/fit")
 scale_router = APIRouter(prefix="/weigh")
-routers = (bay, sieve, fit, scale_router, field_routes.router)
+routers = (drift_routes.router, bay, sieve, fit, scale_router, field_routes.router)
 
 
 @bay.get("")
@@ -24,7 +24,7 @@ def receive(form: Intake, user=Depends(actor)):
 
 @sieve.get("")
 def reports(user=Depends(actor)):
-    return catalog.recent(intake_tables.screens)
+    return catalog.screen_reports()
 
 
 @sieve.post("/{code}")
@@ -47,7 +47,12 @@ def reserve(form: Reserve, user=Depends(actor)):
 
 @scale_router.get("")
 def tickets(user=Depends(actor)):
-    return catalog.recent(blend_tables.tickets)
+    return scale.summaries()
+
+
+@scale_router.get("/recalls")
+def issue_recalls(user=Depends(actor)):
+    return drift.overview()["recalls"]
 
 
 @scale_router.get("/ledger")

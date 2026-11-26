@@ -56,3 +56,10 @@ label span { display:block; color:var(--soft); font-size:.875em }
 @media(max-width:970px) { .work, .work.flip { grid-template-columns:1fr } }
 @media(max-width:720px) { .shell,.welcome { display:block } nav { flex-direction:row; flex-wrap:wrap; border-right:0; border-bottom:1px solid var(--line) } nav a { border-left:0; border-bottom:2px solid transparent; padding:.35rem .5rem } .top { gap:.45rem } }
 @media(prefers-reduced-motion:reduce) { * { animation:none!important } }
+.section-label.void,.section-label.recalled,.section-label.frozen,.section-label.held {
+  display:inline-block; margin-inline-start:.35rem; padding:.12rem .45rem;
+  border:1px solid currentColor; border-radius:999px;
+  color:oklch(45% .17 28); background:oklch(96% .03 28); font-size:.82em;
+}
+.section-label.passed,.section-label.eligible { color:oklch(42% .11 150); }
+.scale-row h3 { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }

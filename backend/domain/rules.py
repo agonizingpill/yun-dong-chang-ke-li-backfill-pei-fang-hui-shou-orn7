@@ -3,6 +3,8 @@ from enum import StrEnum
 GRAM_STEP = 50
 BINS = ("fine", "medium", "coarse")
 CONTAMINATION_LIMIT = 10
+CUSUM_ALLOWANCE_G = 2
+CUSUM_TRIP_LIMIT_G = 10
 
 
 class LotState(StrEnum):
@@ -29,3 +31,4 @@ class SieveDecision(StrEnum):
     FOREIGN_MATERIAL = "foreign_material"
     STRUCTURAL_ZERO = "structural_zero"
     ZERO_DECLARATION = "zero_declaration"
+    VOID = "void"

@@ -20,7 +20,8 @@ export async function bay(root, role) {
     physical.replaceChildren(...data.lots.map(lot => el('article',
       {class: 'record ' + (lot.state === 'quarantined' ? 'warn' : '')},
       el('h3', {class: 'mono'}, lot.code), el('p', {}, lot.donor_surface),
-      pill(lotStates[lot.state], lot.state),
+      pill(lot.frozen ? '漂移停锁/待复筛' : lotStates[lot.state], lot.frozen ? 'frozen' : lot.state),
+      lot.hold_reason ? el('p', {class: 'status error'}, '停锁原因：' + lot.hold_reason) : null,
       el('p', {}, '余量 ' + kilograms(lot.available_g) + ' / 已锁 ' + kilograms(lot.reserved_g)))));
     desk.selectedZone ||= data.zones.find(zone => zone.code === 'YH-NORTH').code;
     zones.replaceChildren(pitch(data.zones, displayZone));

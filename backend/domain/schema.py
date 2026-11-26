@@ -1,8 +1,10 @@
+from datetime import datetime
 from typing import Annotated, Literal
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from domain.rules import GRAM_STEP, ZeroMode
 
 Code = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[A-Z0-9][A-Z0-9-]{2,23}$")]
+MachineCode = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]
 Weight = Annotated[int, Field(ge=0, le=1000)]
 
 
@@ -23,6 +25,32 @@ class Screen(Input):
     coarse_g: Weight
     foreign_g: Weight
     zero_mode: ZeroMode
+    machine_code: MachineCode | None = None
+    tested_at: datetime | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize_aliases(cls, data):
+        if not isinstance(data, dict):
+            return data
+        aliases = {
+            "machine_code": ("machineCode", "machine_id", "machineId", "machine",
+                             "sieve_machine", "sieve_code", "sieve_id"),
+            "tested_at": ("testedAt", "test_time", "screened_at", "screen_time",
+                          "measured_at", "measurement_time", "recorded_at",
+                          "occurred_at", "timestamp"),
+        }
+        for target, names in aliases.items():
+            if data.get(target) == "":
+                data[target] = None
+            if data.get(target) in (None, ""):
+                for name in names:
+                    if data.get(name) not in (None, ""):
+                        data[target] = data[name]
+                        break
+            for name in names:
+                data.pop(name, None)
+        return data
 
 
 class Preview(Input):

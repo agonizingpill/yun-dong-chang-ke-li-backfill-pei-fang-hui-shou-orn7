@@ -10,8 +10,9 @@ from domain.rules import BINS, LotState, TicketState
 
 
 def check_lot(lot, zone):
-    if lot["state"] != LotState.ELIGIBLE:
-        raise HTTPException(409, f"{lot['code']} 尚未通过筛分，含杂或缺档批不能回填")
+    if lot["state"] != LotState.ELIGIBLE or lot.get("drift_hold"):
+        reason = "筛机漂移停锁，复筛合格后才能配料" if lot.get("drift_hold") else "尚未通过筛分，含杂或缺档批不能回填"
+        raise HTTPException(409, f"{lot['code']} {reason}")
     if lot["family"] != zone["family"]:
         raise HTTPException(409, f"{lot['code']} 胶粒类型与面层不兼容")
 
